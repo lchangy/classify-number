@@ -121,6 +121,9 @@ def train(cfg: TrainConfig) -> None:
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=cfg.learning_rate)
 
+    loss_history = []
+    acc_history = []
+
     for epoch in range(1, cfg.epochs + 1):
         model.train()
         epoch_loss = 0.0
@@ -134,10 +137,40 @@ def train(cfg: TrainConfig) -> None:
 
         avg_loss = epoch_loss / (cfg.samples_per_class * 2)
         train_acc = accuracy(model, loader)
+        loss_history.append(avg_loss)
+        acc_history.append(train_acc)
         print(f"Epoch {epoch:03d}: loss={avg_loss:.4f}, accuracy={train_acc:.4f}")
 
     torch.save(model.state_dict(), cfg.model_path)
     print(f"Saved model to {cfg.model_path}")
+    _plot_curves(loss_history, acc_history)
+
+
+def _plot_curves(loss_history: list[float], acc_history: list[float]) -> None:
+    """Plot loss and accuracy curves with matplotlib; save to training_curves.png."""
+
+    if not loss_history or not acc_history:
+        return
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError:
+        print("matplotlib not installed; skipping curve plotting. Install with `pip install matplotlib`.")
+        return
+
+    epochs = range(1, len(loss_history) + 1)
+    plt.figure(figsize=(8, 4))
+    plt.plot(epochs, loss_history, label="Loss")
+    plt.plot(epochs, acc_history, label="Accuracy")
+    plt.xlabel("Epoch")
+    plt.ylabel("Value")
+    plt.title("Training Curves")
+    plt.legend()
+    plt.grid(True, linestyle="--", alpha=0.5)
+    plt.tight_layout()
+    output_path = "training_curves.png"
+    plt.savefig(output_path, dpi=150)
+    plt.close()
+    print(f"Saved training curves to {output_path}")
 
 
 def parse_args() -> TrainConfig:
