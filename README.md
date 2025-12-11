@@ -7,20 +7,16 @@
 - NumPy, PyTorch（核心依赖）  
 - Matplotlib（可选，用于绘制训练曲线，如果未安装会提示）
 
-## Setup with uv / 使用 uv 进行环境配置
+## Setup with uv (simplified) / 使用 uv 快速配置
 ```bash
 # Install uv if not available / 如未安装 uv：
 pip install uv
 
-# Create and activate venv / 创建并激活虚拟环境
-uv venv .venv
+# Sync all dependencies (creates .venv automatically) / 一键同步依赖并创建虚拟环境
+uv sync
+
+# Activate venv / 激活虚拟环境
 .".venv\\Scripts\\activate"   # PowerShell on Windows
-
-# Install project in editable mode / 可编辑方式安装依赖
-uv pip install -e .
-
-# (Optional) install matplotlib for plots / （可选）安装 matplotlib 绘图
-uv pip install matplotlib
 ```
 
 ## Training / 训练
